@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Tecnoestrés</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #00c851 0%, #007e33 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .question-group {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #00c851;
+            transition: all 0.3s ease;
+        }
+        
+        .question-group:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .question {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover {
+            border-color: #00c851;
+            background: #f0fff4;
+        }
+        
+        .option input {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: #00c851;
+        }
+        
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.95em;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #00c851 0%, #007e33 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto;
+            box-shadow: 0 5px 15px rgba(0, 200, 81, 0.3);
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 200, 81, 0.4);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.1em;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result.low {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        
+        .result.medium {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 2px solid #ffc107;
+            color: #856404;
+        }
+        
+        .result.high {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .result h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        
+        .result .score {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .recommendations {
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .recommendations h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .recommendations ul {
+            list-style-position: inside;
+            line-height: 1.6;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00c851, #007e33);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .question-group {
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Evaluación de Tecnoestrés</h1>
+            <p>Descubre tu nivel de dependencia tecnológica y aprende a gestionarla</p>
+        </div>
+        
+        <div class="form-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            
+            <form id="technostressForm">
+                <div class="question-group">
+                    <div class="question">1. ¿Eres esclavo de tu correo electrónico? ¿Sientes la necesidad de revisarlo constantemente?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q1" value="4" id="q1a">
+                            <label for="q1a">Sí, lo reviso cada pocos minutos, incluso en momentos inapropiados</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1" value="3" id="q1b">
+                            <label for="q1b">Lo reviso varias veces al día, más de lo necesario</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1" value="2" id="q1c">
+                            <label for="q1c">Lo reviso algunas veces al día por trabajo</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q1" value="1" id="q1d">
+                            <label for="q1d">Solo lo reviso cuando es necesario</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">2. ¿No puedes despegarte de tu smartphone?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q2" value="4" id="q2a">
+                            <label for="q2a">No puedo estar sin él ni un momento, incluso duermo con él cerca</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="3" id="q2b">
+                            <label for="q2b">Me siento ansioso cuando no lo tengo conmigo</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="2" id="q2c">
+                            <label for="q2c">Lo uso frecuentemente pero puedo dejarlo por períodos cortos</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q2" value="1" id="q2d">
+                            <label for="q2d">Puedo estar sin él sin problemas</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">3. ¿Sientes una gran necesidad de tener la última tecnología?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q3" value="4" id="q3a">
+                            <label for="q3a">Siempre debo tener lo más nuevo, me genera ansiedad no tenerlo</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3" value="3" id="q3b">
+                            <label for="q3b">Me interesa mucho y compro tecnología nueva frecuentemente</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3" value="2" id="q3c">
+                            <label for="q3c">Me gusta la tecnología nueva pero no es prioritario</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q3" value="1" id="q3d">
+                            <label for="q3d">Solo compro tecnología cuando la necesito</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">4. ¿Eres capaz de desconectarte de las redes sociales?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q4" value="4" id="q4a">
+                            <label for="q4a">No puedo estar sin revisar las redes sociales constantemente</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4" value="3" id="q4b">
+                            <label for="q4b">Me cuesta desconectarme, las reviso muy frecuentemente</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4" value="2" id="q4c">
+                            <label for="q4c">Las uso moderadamente durante el día</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q4" value="1" id="q4d">
+                            <label for="q4d">Puedo pasar días sin revisar las redes sociales</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">5. ¿Has experimentado pérdida de autoconfianza relacionada con la tecnología?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q5" value="4" id="q5a">
+                            <label for="q5a">Frecuentemente me siento inseguro con las nuevas tecnologías</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5" value="3" id="q5b">
+                            <label for="q5b">Algunas veces me siento abrumado por los cambios tecnológicos</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5" value="2" id="q5c">
+                            <label for="q5c">Ocasionalmente tengo dificultades para adaptarme</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q5" value="1" id="q5d">
+                            <label for="q5d">Me adapto bien a los cambios tecnológicos</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">6. ¿Has notado problemas de concentración o memoria relacionados con el uso de tecnología?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q6" value="4" id="q6a">
+                            <label for="q6a">Sí, constantemente me distraigo y tengo problemas para concentrarme</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6" value="3" id="q6b">
+                            <label for="q6b">Frecuentemente tengo dificultades para mantener la atención</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6" value="2" id="q6c">
+                            <label for="q6c">Algunas veces me cuesta concentrarme</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q6" value="1" id="q6d">
+                            <label for="q6d">No tengo problemas de concentración</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">7. ¿Experimentas ansiedad, irritabilidad o frustración cuando no tienes acceso a la tecnología?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q7" value="4" id="q7a">
+                            <label for="q7a">Sí, me pongo muy ansioso e irritable</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7" value="3" id="q7b">
+                            <label for="q7b">Me siento incómodo y algo ansioso</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7" value="2" id="q7c">
+                            <label for="q7c">Me molesta un poco pero lo supero</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q7" value="1" id="q7d">
+                            <label for="q7d">No me afecta emocionalmente</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">8. ¿Has notado una baja en tu rendimiento laboral debido al uso excesivo de tecnología?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q8" value="4" id="q8a">
+                            <label for="q8a">Sí, definitivamente mi rendimiento ha disminuido</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8" value="3" id="q8b">
+                            <label for="q8b">He notado algunas distracciones que afectan mi trabajo</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8" value="2" id="q8c">
+                            <label for="q8c">Ocasionalmente me distraigo pero mantengo mi rendimiento</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q8" value="1" id="q8d">
+                            <label for="q8d">Mi rendimiento laboral no se ha visto afectado</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">9. ¿Has experimentado conflictos en tus relaciones personales debido al uso excesivo de tecnología?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q9" value="4" id="q9a">
+                            <label for="q9a">Sí, he tenido varios conflictos por esto</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q9" value="3" id="q9b">
+                            <label for="q9b">Algunas personas se han quejado de mi uso de tecnología</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q9" value="2" id="q9c">
+                            <label for="q9c">Ocasionalmente alguien comenta sobre mi uso de dispositivos</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q9" value="1" id="q9d">
+                            <label for="q9d">No he tenido problemas en mis relaciones por esto</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">10. ¿Te sientes abrumado por la cantidad de información y notificaciones que recibes?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="q10" value="4" id="q10a">
+                            <label for="q10a">Sí, me siento constantemente abrumado</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10" value="3" id="q10b">
+                            <label for="q10b">Frecuentemente me siento sobrecargado de información</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10" value="2" id="q10c">
+                            <label for="q10c">A veces es demasiada información pero la manejo</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="q10" value="1" id="q10d">
+                            <label for="q10d">Manejo bien el flujo de información</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="calculate-btn" onclick="calculateResult()">
+                    📊 Calcular mi Nivel de Tecnoestrés
+                </button>
+            </form>
+
+            <div id="result" class="result">
+                <h3 id="resultTitle"></h3>
+                <div class="score" id="resultScore"></div>
+                <p id="resultDescription"></p>
+                <div class="recommendations" id="recommendations"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Actualizar barra de progreso
+        function updateProgress() {
+            const form = document.getElementById('technostressForm');
+            const totalQuestions = 10;
+            let answeredQuestions = 0;
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                const question = form.querySelector(`input[name="q${i}"]:checked`);
+                if (question) answeredQuestions++;
+            }
+            
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // Agregar event listeners a todos los radio buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            const radioButtons = document.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.addEventListener('change', updateProgress);
+            });
+        });
+
+        function calculateResult() {
+            const form = document.getElementById('technostressForm');
+            const formData = new FormData(form);
+            let totalScore = 0;
+            let answeredQuestions = 0;
+            
+            // Calcular puntuación total
+            for (let i = 1; i <= 10; i++) {
+                const answer = formData.get(`q${i}`);
+                if (answer) {
+                    totalScore += parseInt(answer);
+                    answeredQuestions++;
+                }
+            }
+            
+            if (answeredQuestions < 10) {
+                alert('Por favor, responde todas las preguntas para obtener un resultado preciso.');
+                return;
+            }
+            
+            // Mostrar resultado
+            const resultDiv = document.getElementById('result');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultScore = document.getElementById('resultScore');
+            const resultDescription = document.getElementById('resultDescription');
+            const recommendations = document.getElementById('recommendations');
+            
+            resultScore.textContent = `${totalScore}/40 puntos`;
+            
+            // Determinar nivel y recomendaciones
+            if (totalScore <= 15) {
+                resultDiv.className = 'result low';
+                resultTitle.textContent = '✅ Nivel Bajo de Tecnoestrés';
+                resultDescription.textContent = '¡Excelente! Tienes un uso saludable de la tecnología. Mantienes un buen equilibrio y control sobre tus dispositivos.';
+                recommendations.innerHTML = `
+                    <h4>Recomendaciones para mantener este nivel:</h4>
+                    <ul>
+                        <li>Continúa estableciendo límites claros en el uso de tecnología</li>
+                        <li>Mantén días libres de tecnología ocasionalmente</li>
+                        <li>Sigue priorizando las relaciones personales cara a cara</li>
+                        <li>Usa la tecnología como herramienta, no como entretenimiento constante</li>
+                    </ul>
+                `;
+            } else if (totalScore <= 25) {
+                resultDiv.className = 'result medium';
+                resultTitle.textContent = '⚠️ Nivel Moderado de Tecnoestrés';
+                resultDescription.textContent = 'Tienes algunos signos de dependencia tecnológica. Es importante tomar medidas preventivas para evitar que aumente.';
+                recommendations.innerHTML = `
+                    <h4>Recomendaciones importantes:</h4>
+                    <ul>
+                        <li><strong>Establece límites horarios:</strong> Define momentos del día libres de dispositivos</li>
+                        <li><strong>Desactiva notificaciones:</strong> Especialmente las no esenciales</li>
+                        <li><strong>Practica la desconexión:</strong> Al menos 1 hora antes de dormir</li>
+                        <li><strong>Actividades offline:</strong> Dedica tiempo a hobbies sin tecnología</li>
+                        <li><strong>Revisa tu uso:</strong> Utiliza aplicaciones para monitorear tu tiempo en pantalla</li>
+                    </ul>
+                `;
+            } else {
+                resultDiv.className = 'result high';
+                resultTitle.textContent = '🚨 Nivel Alto de Tecnoestrés';
+                resultDescription.textContent = 'Muestras signos significativos de tecnoestrés. Es importante tomar medidas inmediatas y considerar buscar ayuda profesional si los síntomas persisten.';
+                recommendations.innerHTML = `
+                    <h4>Acciones urgentes recomendadas:</h4>
+                    <ul>
+                        <li><strong>Consulta profesional:</strong> Considera hablar con un psicólogo especializado</li>
+                        <li><strong>Detox digital:</strong> Planifica períodos regulares sin tecnología</li>
+                        <li><strong>Límites estrictos:</strong> Establece horarios fijos para usar dispositivos</li>
+                        <li><strong>Apoyo social:</strong> Comparte tus preocupaciones con familiares y amigos</li>
+                        <li><strong>Actividades alternativas:</strong> Encuentra pasatiempos que no involucren pantallas</li>
+                        <li><strong>Mindfulness:</strong> Practica técnicas de relajación y meditación</li>
+                        <li><strong>Ejercicio físico:</strong> Incrementa tu actividad física regular</li>
+                    </ul>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
